@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OWardenX
+Comment=Vaultwarden deployment hardening auditor (offline, read-only)
+Exec=OWardenX
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=OPass;
+Keywords=OWardenX;owlsec;security;vaultwarden;bitwarden;password;hardening;
+StartupNotify=true
