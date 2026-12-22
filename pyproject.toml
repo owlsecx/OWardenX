@@ -8,7 +8,7 @@ version = "1.0"
 description = "OWardenX is an offline, read-only hardening auditor for Vaultwarden deployments. Point it at a deployment directory, let it discover deployments on the host, or audit an offline image with `--root`."
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ['wardenx', 'security', 'owlsec']
 classifiers = [
