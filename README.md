@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Category-OPass-0a0a0a?style=flat-square&labelColor=b30000" alt="Category OPass"/>
   <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
   <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3.8+"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 2.0.0"/>
 </p>
 
 <p align="center"><a href="https://owlsec.org"><b>owlsec.org</b></a></p>
@@ -30,6 +30,7 @@ OWardenX is an offline, read-only hardening auditor for Vaultwarden deployments.
 - Signup, invitation, TLS / `DOMAIN`, SMTP, 2FA, logging, database and SSRF rules, plus file-permission and backup checks
 - 98 rules with severity, CWE and ATT&CK mapping; secrets are masked unless `--show-secrets` is given
 - `--list-rules`, `--explain RULE` and hardened `--template` output for env, compose, nginx and Caddy
+- **Baseline & drift** — save a baseline of findings (`--baseline-save`), diff a later audit against it (`--baseline`), and fail CI when new findings appear (`--fail-on-new`)
 - TXT / MD / JSON / CSV / SARIF reports, `--fail-on` exit codes for CI and a built-in `--demo` self-test
 
 ---
@@ -56,6 +57,8 @@ OWardenX /opt/vaultwarden
 OWardenX --env /etc/vaultwarden.env --data-dir /var/lib/vaultwarden
 OWardenX --compose docker-compose.yml --proxy /etc/nginx/sites-enabled/vault.conf
 OWardenX --root /mnt/image --sarif -o owardenx.sarif --fail-on high
+OWardenX /opt/vaultwarden --baseline-save baseline.json              # save a baseline
+OWardenX /opt/vaultwarden --baseline baseline.json --fail-on-new     # diff & gate CI
 OWardenX --list-rules
 OWardenX --demo
 OWardenX --help

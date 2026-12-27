@@ -8,7 +8,7 @@
 #
 #   Author  : khaled.s.haddad
 #   Website : owlsec.org
-#   Version : 1.0  — Professional Edition
+#   Version : 2.0.0  — Professional Edition
 #   License : GPL-3.0
 #   Python  : 3.8+
 #

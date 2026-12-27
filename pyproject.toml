@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "owardenx"
-version = "1.0"
+version = "2.0.0"
 description = "OWardenX is an offline, read-only hardening auditor for Vaultwarden deployments. Point it at a deployment directory, let it discover deployments on the host, or audit an offline image with `--root`."
 readme = "README.md"
 requires-python = ">=3.8"

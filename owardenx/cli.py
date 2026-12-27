@@ -3,6 +3,7 @@
 from __future__ import annotations
 from .deps import Any, Dict, List, Optional, Path, argparse, csv, io, json, sys
 from .audit import audit_explicit, audit_tree, filter_min, worst_severity, wrap_result
+from .baseline import compare_baseline, render_drift, save_baseline
 from .config import CONFIG
 from .constants import __version__, __website__
 from .demo import run_demo
@@ -102,6 +103,9 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--no-perms", action="store_true", help="skip file / data-dir permission checks")
     parser.add_argument("--no-backups", action="store_true", help="skip backup checks")
     parser.add_argument("--show-secrets", action="store_true", help="do not mask secrets in output")
+    parser.add_argument("--baseline-save", metavar="FILE", help="save current findings as a baseline for drift detection")
+    parser.add_argument("--baseline", metavar="FILE", help="compare current findings against a saved baseline (drift)")
+    parser.add_argument("--fail-on-new", action="store_true", help="exit 2 if new findings appear vs --baseline")
     parser.add_argument("--list-rules", action="store_true", help="print the rule catalogue")
     parser.add_argument("--explain", metavar="RULE", help="explain one rule (e.g. OWX-008)")
     parser.add_argument("--template", nargs="?", const="all", choices=["all", "env", "compose", "nginx", "caddy"],
@@ -171,6 +175,33 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     result = wrap_result(reports, ctx)
+
+    # ── baseline save / drift compare ──
+    if args.baseline_save:
+        try:
+            n = save_baseline(result, args.baseline_save)
+        except OSError as e:
+            print(f"[ERROR] cannot write baseline: {e}", file=sys.stderr)
+            return 1
+        print(f"[+] baseline saved: {n} finding(s) → {args.baseline_save}", file=sys.stderr)
+        return 0
+    if args.baseline:
+        try:
+            drift = compare_baseline(result, args.baseline)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError,
+                json.JSONDecodeError) as e:
+            print(f"[ERROR] cannot read baseline: {e}", file=sys.stderr)
+            return 1
+        if fmt == "json" or args.output:
+            rc2 = _emit(json.dumps(drift, indent=2, ensure_ascii=False, default=str), args.output)
+        else:
+            render_drift(drift)
+            rc2 = 0
+        if args.fail_on_new and drift["new"]:
+            print(f"[FAIL] {len(drift['new'])} new finding(s) vs baseline", file=sys.stderr)
+            return 2
+        return rc2
+
     min_sev = args.min_severity or CONFIG.get("min_severity", "info")
     shown = filter_min(result, min_sev)
 
